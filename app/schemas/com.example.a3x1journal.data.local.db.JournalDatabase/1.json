@@ -1,0 +1,61 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 1,
+    "identityHash": "61049b3f96b6e91ff92cdaeedd6702cd",
+    "entities": [
+      {
+        "tableName": "audio_journal",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`date` TEXT NOT NULL, `happyPath` TEXT, `gratefulPath` TEXT, `annoyingPath` TEXT, `happyDuration` INTEGER, `gratefulDuration` INTEGER, `annoyingDuration` INTEGER, PRIMARY KEY(`date`))",
+        "fields": [
+          {
+            "fieldPath": "date",
+            "columnName": "date",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "happyPath",
+            "columnName": "happyPath",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "gratefulPath",
+            "columnName": "gratefulPath",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "annoyingPath",
+            "columnName": "annoyingPath",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "happyDuration",
+            "columnName": "happyDuration",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "gratefulDuration",
+            "columnName": "gratefulDuration",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "annoyingDuration",
+            "columnName": "annoyingDuration",
+            "affinity": "INTEGER"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "date"
+          ]
+        }
+      }
+    ],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '61049b3f96b6e91ff92cdaeedd6702cd')"
+    ]
+  }
+}
