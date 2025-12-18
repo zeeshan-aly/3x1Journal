@@ -8,7 +8,9 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -32,9 +34,14 @@ class MainActivity : ComponentActivity() {
         requestAudioPermission.launch(android.Manifest.permission.RECORD_AUDIO)
         enableEdgeToEdge()
         setContent {
-            _3x1JournalTheme {
-                AppNavHost()
-            }
+            _3x1JournalTheme(darkTheme = true,false){
+                Surface(
+                    modifier = Modifier.fillMaxSize(),
+                    color = MaterialTheme.colorScheme.background
+                ) {
+                    AppNavHost()
+                }
+             }
         }
     }
 }
