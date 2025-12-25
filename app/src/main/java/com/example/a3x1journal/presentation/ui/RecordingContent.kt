@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
@@ -26,23 +25,20 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.example.a3x1journal.presentation.state.MoodConfig
 import com.example.a3x1journal.presentation.state.RecordingEvent
 import com.example.a3x1journal.presentation.state.RecordingUIState
-import com.example.a3x1journal.presentation.ui.components.CircularTimer
 import com.example.a3x1journal.presentation.ui.components.RecordButton
 import com.example.a3x1journal.presentation.ui.components.TimeBox
 import com.example.a3x1journal.presentation.ui.components.WaveformPlaceholder
-import com.example.a3x1journal.ui.theme.MutedGray
-import com.example.a3x1journal.ui.theme.PrimaryBlue
-import com.example.a3x1journal.ui.theme.PureWhite
 
 @Composable
 fun RecordingContent(
     state: RecordingUIState,
     onEvent: (RecordingEvent) -> Unit,
-    onClose: () -> Unit
+    onClose: () -> Unit,
+    mood: MoodConfig
 ) {
     Column(
         modifier = Modifier
@@ -63,7 +59,7 @@ fun RecordingContent(
                 Icon(Icons.Default.Close, contentDescription = "close")
             }
             Text(
-                text = "HAPPY MOMENT",
+                text = mood.title,
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onBackground
             )
@@ -74,7 +70,7 @@ fun RecordingContent(
 
         /** ───────── QUESTION ───────── **/
         Text(
-            text = "What made you smile today?",
+            text = mood.question,
             style = MaterialTheme.typography.headlineSmall,
             color = MaterialTheme.colorScheme.onBackground,
             modifier = Modifier.padding(top = 24.dp)

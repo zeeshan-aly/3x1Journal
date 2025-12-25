@@ -12,12 +12,15 @@ import com.example.a3x1journal.domain.usecase.PlayAudioUseCase
 import com.example.a3x1journal.domain.usecase.SaveAudioUseCase
 import com.example.a3x1journal.domain.usecase.StartRecordingUseCase
 import com.example.a3x1journal.domain.usecase.StopRecordingUsecase
+import com.example.a3x1journal.presentation.state.MoodConfig
 import com.example.a3x1journal.presentation.state.RecordingEvent
 import com.example.a3x1journal.presentation.state.RecordingUIState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.cancel
 import kotlinx.coroutines.flow.update
@@ -126,8 +129,13 @@ class RecordingViewModel @Inject constructor(
                 type = journalType,
                 entry = AudioEntry(filePath = path, durationSeconds = ui.elapsedSecond, recordedAt = System.currentTimeMillis())
             )
-            Log.d(TAG,  "save audio use case returned")
+             Log.d(TAG,  "save audio use case returned")
 
+        }
+        _uiState.update {
+            it.copy(
+                isFinished = true
+            )
         }
     }
 
@@ -160,3 +168,4 @@ class RecordingViewModel @Inject constructor(
         const val TAG = "RecordingViewModel"
     }
 }
+
