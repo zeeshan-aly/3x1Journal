@@ -3,6 +3,7 @@ package com.example.a3x1journal.presentation.summary
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.a3x1journal.domain.repository.AudioJournalRepository
+import com.example.a3x1journal.domain.usecase.CompleteDayUseCase
 import com.example.a3x1journal.domain.usecase.PlayAudioUseCase
 import com.example.a3x1journal.presentation.recording.state.MoodConfig
 import com.example.a3x1journal.presentation.summary.state.SummaryEvent
@@ -19,7 +20,8 @@ import javax.inject.Inject
 @HiltViewModel
 class SummaryViewModel @Inject constructor(
     private val repository: AudioJournalRepository,
-    private val playAudio: PlayAudioUseCase
+    private val playAudio: PlayAudioUseCase,
+    private val completeDayUseCase: CompleteDayUseCase
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(SummaryUIState())
@@ -34,28 +36,33 @@ class SummaryViewModel @Inject constructor(
             val today = storageDate()
             val journal = repository.getJournalByDate(today)
 
+            val items = listOf(
+                SummaryItem(
+                    mood = MoodConfig.Happy,
+                    filePath = journal?.happy?.filePath,
+                    duration = journal?.happy?.durationSeconds,
+                    recordedAt = journal?.happy?.recordedAt
+                ),
+                SummaryItem(
+                    mood = MoodConfig.Annoying,
+                    filePath = journal?.annoying?.filePath,
+                    duration = journal?.annoying?.durationSeconds,
+                    recordedAt = journal?.annoying?.recordedAt
+                ),
+                SummaryItem(
+                    mood = MoodConfig.Grateful,
+                    filePath = journal?.grateful?.filePath,
+                    duration = journal?.grateful?.durationSeconds,
+                    recordedAt = journal?.grateful?.recordedAt
+                )
+            )
+
+            val completedCount = items.count { it.filePath != null }
+
             _uiState.value = SummaryUIState(
                 date = displayDate(),
-                items = listOf(
-                    SummaryItem(
-                        mood = MoodConfig.Happy,
-                        filePath = journal?.happy?.filePath,
-                        duration = journal?.happy?.durationSeconds,
-                        recordedAt = journal?.happy?.recordedAt
-                    ),
-                    SummaryItem(
-                        mood = MoodConfig.Annoying,
-                        filePath = journal?.annoying?.filePath,
-                        duration = journal?.annoying?.durationSeconds,
-                        recordedAt = journal?.annoying?.recordedAt
-                    ),
-                    SummaryItem(
-                        mood = MoodConfig.Grateful,
-                        filePath = journal?.grateful?.filePath,
-                        duration = journal?.grateful?.durationSeconds,
-                        recordedAt = journal?.grateful?.recordedAt
-                    )
-                )
+                items = items,
+                completedCount = completedCount
             )
         }
     }
@@ -68,13 +75,18 @@ class SummaryViewModel @Inject constructor(
     }
 
     private fun markDayCompleted() {
-        TODO("Not yet implemented")
+        viewModelScope.launch {
+            val today = storageDate()
+            completeDayUseCase(today)
+        }
     }
 
-    private fun todayDate(): String {
-        val formatter = SimpleDateFormat("EEEE, MMM d", Locale.getDefault())
-        return formatter.format(Date())
+    override fun onCleared() {
+        super.onCleared()
+        // Stop any playing audio when leaving summary screen
+        playAudio.stop()
     }
+
     private fun storageDate(): String =
         SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(Date())
 

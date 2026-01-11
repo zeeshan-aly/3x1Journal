@@ -7,7 +7,9 @@ import androidx.compose.runtime.getValue
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.example.a3x1journal.presentation.recording.state.MoodConfig
 import com.example.a3x1journal.presentation.recording.state.RecordingEvent
+import com.example.a3x1journal.presentation.viewmodel.NavigationEvent
 import com.example.a3x1journal.presentation.viewmodel.RecordingViewModel
+import kotlinx.coroutines.flow.collectLatest
 
 @Composable
 fun RecordingScreen(
@@ -23,10 +25,13 @@ fun RecordingScreen(
         viewModel.onEvent(RecordingEvent.PermissionGranted)
     }
 
-    LaunchedEffect(state.isFinished) {
-         if (state.isFinished){
-             onRecordingComplete()
-         }
+    // Use one-time event collection instead of state observation
+    LaunchedEffect(Unit) {
+        viewModel.navigationEvent.collectLatest { event ->
+            when (event) {
+                NavigationEvent.NavigateToNext -> onRecordingComplete()
+            }
+        }
     }
 
 

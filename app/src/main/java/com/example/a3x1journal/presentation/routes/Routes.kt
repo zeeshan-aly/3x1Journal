@@ -4,4 +4,5 @@ object Routes {
     const val HOME = "HOME"
     const val RECORD = "RECORD"
     const val SUMMARY = "SUMMARY"
+    const val CALENDAR = "CALENDAR"
 }

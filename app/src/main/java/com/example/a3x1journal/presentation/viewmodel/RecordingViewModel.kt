@@ -16,7 +16,9 @@ import com.example.a3x1journal.presentation.recording.state.RecordingUIState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -42,6 +44,10 @@ class RecordingViewModel @Inject constructor(
 
     private val _uiState = MutableStateFlow(RecordingUIState())
     val uiState = _uiState.asStateFlow()
+
+    // One-time navigation events
+    private val _navigationEvent = MutableSharedFlow<NavigationEvent>()
+    val navigationEvent = _navigationEvent.asSharedFlow()
 
     private var timerJob: Job? = null
     private var filePath: String? = null
@@ -129,11 +135,8 @@ class RecordingViewModel @Inject constructor(
             )
              Log.d(TAG,  "save audio use case returned with ${journalType.name}")
 
-        }
-        _uiState.update {
-            it.copy(
-                isFinished = true
-            )
+            // Emit one-time navigation event
+            _navigationEvent.emit(NavigationEvent.NavigateToNext)
         }
     }
 
@@ -143,6 +146,8 @@ class RecordingViewModel @Inject constructor(
     }
 
     private fun retake() {
+        // Stop any playing audio
+        playAudio.stop()
         _uiState.update {
             RecordingUIState(
                 isPermissionGranted =  true
@@ -160,6 +165,13 @@ class RecordingViewModel @Inject constructor(
                 }
             }
         }
+    }
+
+    override fun onCleared() {
+        super.onCleared()
+        // Stop playback when ViewModel is destroyed
+        playAudio.stop()
+        timerJob?.cancel()
     }
 
     companion object{

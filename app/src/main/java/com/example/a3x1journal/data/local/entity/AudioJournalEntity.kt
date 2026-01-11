@@ -11,5 +11,7 @@ data class AudioJournalEntity(
     val annoyingPath: String?,
     val happyDuration: Int?,
     val gratefulDuration:Int?,
-    val annoyingDuration: Int?
+    val annoyingDuration: Int?,
+    val isCompleted: Boolean = false,  // Marks if user finalized this day
+    val completedAt: Long? = null  // Timestamp when "Save Day" was clicked
 )

@@ -10,28 +10,36 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Color.Companion.DarkGray
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 
 
 private val DarkColorScheme = darkColorScheme(
     primary = PrimaryBlue,
+    primaryContainer = PrimaryBlueDark,
+    secondary = WaveBlue,
     background = DarkBg,
     surface = DarkSurface,
+    surfaceVariant = DarkSurfaceVariant,
     onPrimary = PureWhite,
     onBackground = PureWhite,
-    onSurface = PureWhite
+    onSurface = PureWhite,
+    onSurfaceVariant = MutedGray,
+    error = ErrorRed
 )
+
 private val LightColorScheme = lightColorScheme(
     primary = PrimaryBlue,
-    secondary = PrimaryBlue,
-    background = Color.White,
-    surface = Color.White,
+    primaryContainer = PrimaryBlueLight,
+    secondary = WaveBlue,
+    background = LightBg,
+    surface = LightSurface,
+    surfaceVariant = LightSurfaceVariant,
     onPrimary = PureWhite,
     onBackground = DarkGray,
     onSurface = DarkGray,
+    onSurfaceVariant = MutedGray,
+    error = ErrorRed
 )
 
 
@@ -40,13 +48,12 @@ val AppShapes = Shapes(
     medium = RoundedCornerShape(16.dp),
     large = RoundedCornerShape(28.dp)
 )
-val RecordShadow = 12.dp
 
 @Composable
 fun _3x1JournalTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     // Dynamic color is available on Android 12+
-    dynamicColor: Boolean = true,
+    dynamicColor: Boolean = false,
     content: @Composable () -> Unit
 ) {
     val colorScheme = when {
@@ -62,15 +69,8 @@ fun _3x1JournalTheme(
     MaterialTheme(
         colorScheme = colorScheme,
         typography = Typography,
+        shapes = AppShapes,
         content = content
     )
 }
 
-@Composable
-fun AnimatedBars(isRecording: Boolean) {
-    if (isRecording) {
-        // animate up/down heights
-    } else {
-        // keep static
-    }
-}

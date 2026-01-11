@@ -20,7 +20,9 @@ object DatabaseModule {
     fun provideDatabase(
         context: Context
     ): JournalDatabase{
-        return  Room.databaseBuilder(context, JournalDatabase::class.java, "journal_db").build()
+        return  Room.databaseBuilder(context, JournalDatabase::class.java, "journal_db")
+            .addMigrations(JournalDatabase.MIGRATION_1_2)
+            .build()
     }
 
     @Provides

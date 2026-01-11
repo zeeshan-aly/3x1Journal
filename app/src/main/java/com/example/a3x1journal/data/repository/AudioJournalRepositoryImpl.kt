@@ -46,4 +46,11 @@ class AudioJournalRepositoryImpl(
             it.toDomain()
         }
     }
+
+    override suspend fun markDayCompleted(date: String, completedAt: Long) {
+        val existing = dao.getByDate(date)
+        if (existing != null) {
+            dao.upsert(existing.copy(isCompleted = true, completedAt = completedAt))
+        }
+    }
 }

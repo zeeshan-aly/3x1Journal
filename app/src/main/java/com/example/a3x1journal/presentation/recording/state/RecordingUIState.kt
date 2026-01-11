@@ -9,5 +9,6 @@ data class RecordingUIState(
     val canListen: Boolean = false,
     val canSave: Boolean =false,
     val isFinished: Boolean = false,
-    val showSaveOptions: Boolean = false
+    val showSaveOptions: Boolean = false,
+    val errorMessage: String? = null
     )

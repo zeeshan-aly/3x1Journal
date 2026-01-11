@@ -6,6 +6,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.example.a3x1journal.presentation.calendar.CalendarScreen
 import com.example.a3x1journal.presentation.routes.Routes
 import com.example.a3x1journal.presentation.recording.state.MoodConfig
 import com.example.a3x1journal.presentation.recording.screens.RecordingScreen
@@ -27,6 +28,9 @@ fun AppNavHost() {
             HomeScreen(
                 onStartJournal = {
                     navController.navigate("${Routes.RECORD}/happy")
+                },
+                onViewCalendar = {
+                    navController.navigate(Routes.CALENDAR)
                 }
             )
         }
@@ -67,8 +71,22 @@ fun AppNavHost() {
 
         composable(Routes.SUMMARY){
             SummaryScreen(
-                onBack = {},
-                onSaveDay = { navController.navigate(Routes.HOME) }
+                onBack = {
+                    navController.popBackStack()
+                },
+                onSaveDay = {
+                    navController.navigate(Routes.HOME) {
+                        popUpTo(Routes.HOME) { inclusive = false }
+                    }
+                }
+            )
+        }
+
+        composable(Routes.CALENDAR) {
+            CalendarScreen(
+                onBack = {
+                    navController.popBackStack()
+                }
             )
         }
     }

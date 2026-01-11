@@ -9,28 +9,30 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.a3x1journal.presentation.recording.state.MoodConfig
 import com.example.a3x1journal.presentation.recording.state.RecordingEvent
 import com.example.a3x1journal.presentation.recording.state.RecordingUIState
 import com.example.a3x1journal.presentation.recording.screens.components.RecordButton
-import com.example.a3x1journal.presentation.recording.screens.components.TimeBox
 import com.example.a3x1journal.presentation.recording.screens.components.WaveformPlaceholder
 
 @Composable
@@ -43,72 +45,104 @@ fun RecordingContent(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(horizontal = 24.dp, vertical = 16.dp)
-            .background(MaterialTheme.colorScheme.background),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.SpaceBetween
+            .background(MaterialTheme.colorScheme.background)
+            .padding(horizontal = 24.dp, vertical = 16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
-
-        /** ───────── HEADER ───────── **/
+        // ────── HEADER ──────
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
             IconButton(onClick = onClose) {
-                Icon(Icons.Default.Close, contentDescription = "close")
+                Icon(
+                    Icons.Default.Close,
+                    contentDescription = "Close",
+                    tint = MaterialTheme.colorScheme.onBackground
+                )
             }
             Text(
-                text = mood.title,
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onBackground
+                text = mood.title.uppercase(),
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Medium,
+                letterSpacing = 1.2.sp,
+                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f)
             )
             IconButton(onClick = { /* settings placeholder */ }) {
-                Icon(Icons.Default.Settings, contentDescription = "settings")
+                Icon(
+                    Icons.Default.Settings,
+                    contentDescription = "Settings",
+                    tint = MaterialTheme.colorScheme.onBackground
+                )
             }
         }
 
-        /** ───────── QUESTION ───────── **/
+        Spacer(modifier = Modifier.weight(0.5f))
+
+        // ────── QUESTION ──────
         Text(
             text = mood.question,
             style = MaterialTheme.typography.headlineSmall,
+            fontWeight = FontWeight.SemiBold,
             color = MaterialTheme.colorScheme.onBackground,
-            modifier = Modifier.padding(top = 24.dp)
+            textAlign = TextAlign.Center,
+            lineHeight = 32.sp,
+            modifier = Modifier.padding(horizontal = 16.dp)
         )
 
-        Spacer(Modifier.height(24.dp))
+        Spacer(modifier = Modifier.height(48.dp))
 
-        /** ───────── TIMER ROW ───────── **/
-        Row(
-            horizontalArrangement = Arrangement.Center,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            TimeBox(label = "MINUTES", value = (state.elapsedSecond / 60).toString().padStart(2, '0'))
-            Text(
-                text = " : ",
-                style = MaterialTheme.typography.titleLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 8.dp)
-            )
-            TimeBox(label = "SECONDS", value = (state.elapsedSecond % 60).toString().padStart(2, '0'))
-        }
+        // ────── TIMER ──────
+        Text(
+            text = formatTime(state.elapsedSecond),
+            style = MaterialTheme.typography.displayLarge,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.primary,
+            letterSpacing = 2.sp
+        )
 
-        Spacer(Modifier.height(24.dp))
+        Spacer(modifier = Modifier.height(8.dp))
 
-        /** ───────── WAVEFORM PLACEHOLDER ───────── **/
+        // Max Duration hint
+        Text(
+            text = "Max Duration",
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.5f),
+            letterSpacing = 0.8.sp
+        )
+
+        Spacer(modifier = Modifier.height(48.dp))
+
+        // ────── WAVEFORM ──────
         WaveformPlaceholder()
 
-        Spacer(Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(32.dp))
 
-        Text(
-            text = "Tap to record your highlight of the day.",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f)
-        )
+        // ────── HINT TEXT ──────
+        if (state.errorMessage != null) {
+            Text(
+                text = state.errorMessage,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.error,
+                textAlign = TextAlign.Center
+            )
+        } else {
+            Text(
+                text = if (state.isRecording) 
+                    "Recording... Speak naturally and take your time." 
+                else 
+                    "Tap to start recording. Speak naturally\nand take your time.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f),
+                textAlign = TextAlign.Center,
+                lineHeight = 20.sp
+            )
+        }
 
-        Spacer(Modifier.height(16.dp))
+        Spacer(modifier = Modifier.weight(1f))
 
-        /** ───────── RECORD BUTTON ───────── **/
+        // ────── RECORD BUTTON ──────
         RecordButton(
             isRecording = state.isRecording,
             onClick = {
@@ -119,64 +153,64 @@ fun RecordingContent(
             }
         )
 
-        Spacer(Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(32.dp))
 
-        /** ───────── ACTION BAR ───────── **/
+        // ────── ACTION BAR ──────
         Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceEvenly
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = 16.dp),
+            horizontalArrangement = Arrangement.SpaceEvenly,
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            ActionButton(
-                label = "Listen",
-                icon = Icons.Default.PlayArrow,
-                enabled = state.canListen,
-                onClick = { onEvent(RecordingEvent.PlayRecording) }
-            )
-            ActionButton(
-                label = "Retake",
-                icon = Icons.Default.Refresh,
-                enabled = true,
-                onClick = { onEvent(RecordingEvent.Retake) }
-            )
-            PrimaryButton(
-                label = "Save",
+            // Restart Button
+            OutlinedButton(
+                onClick = { onEvent(RecordingEvent.Retake) },
+                modifier = Modifier
+                    .weight(1f)
+                    .height(48.dp),
+                colors = ButtonDefaults.outlinedButtonColors(
+                    contentColor = MaterialTheme.colorScheme.onBackground
+                )
+            ) {
+                Icon(
+                    Icons.Default.Refresh,
+                    contentDescription = "Restart",
+                    modifier = Modifier.size(20.dp)
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text("Restart", style = MaterialTheme.typography.bodyMedium)
+            }
+
+            Spacer(modifier = Modifier.width(16.dp))
+
+            // Done Button
+            OutlinedButton(
+                onClick = { onEvent(RecordingEvent.SaveRecording) },
                 enabled = state.canSave,
-                onClick = { onEvent(RecordingEvent.SaveRecording) }
-            )
+                modifier = Modifier
+                    .weight(1f)
+                    .height(48.dp),
+                colors = ButtonDefaults.outlinedButtonColors(
+                    contentColor = MaterialTheme.colorScheme.onBackground,
+                    disabledContentColor = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.3f)
+                )
+            ) {
+                Icon(
+                    Icons.Default.Check,
+                    contentDescription = "Done",
+                    modifier = Modifier.size(20.dp)
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text("Done", style = MaterialTheme.typography.bodyMedium)
+            }
         }
     }
 }
 
-
-
-@Composable
-fun ActionButton(label: String, icon: ImageVector, enabled: Boolean,  onClick: () -> Unit) {
-    Button(
-        onClick = onClick,
-        enabled = enabled,
-        colors = ButtonDefaults.buttonColors(
-            containerColor = MaterialTheme.colorScheme.primary,
-            contentColor = MaterialTheme.colorScheme.onPrimary
-        )
-    ){
-        Icon(icon, null)
-        Spacer(modifier = Modifier.width(6.dp))
-        Text(label)
-    }
+// Helper function to format seconds to MM:SS
+private fun formatTime(totalSeconds: Int): String {
+    val minutes = totalSeconds / 60
+    val seconds = totalSeconds % 60
+    return String.format("%02d:%02d", minutes, seconds)
 }
-
-@Composable
-fun PrimaryButton(label: String, onClick: () -> Unit, enabled: Boolean) {
-    Button(
-        onClick = onClick,
-        enabled = enabled,
-        modifier = Modifier.fillMaxWidth().height(56.dp),
-        colors = ButtonDefaults.buttonColors(
-            MaterialTheme.colorScheme.primary,
-            MaterialTheme.colorScheme.onPrimary
-        )
-    ){
-        Text(label)
-    }
-}
-

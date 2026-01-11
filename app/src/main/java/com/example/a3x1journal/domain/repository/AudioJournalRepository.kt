@@ -12,4 +12,5 @@ interface AudioJournalRepository{
     )
     suspend fun getJournalByDate(date: String): AudioJournal?
     suspend fun getJournalHistory(): List<AudioJournal>
+    suspend fun markDayCompleted(date: String, completedAt: Long)
 }
