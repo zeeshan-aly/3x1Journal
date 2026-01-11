@@ -1,4 +1,4 @@
-package com.example.a3x1journal.presentation.state
+package com.example.a3x1journal.presentation.recording.state
 
 import com.example.a3x1journal.domain.model.RecordingState
 

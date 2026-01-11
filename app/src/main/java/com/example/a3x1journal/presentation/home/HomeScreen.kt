@@ -1,4 +1,4 @@
-package com.example.a3x1journal.presentation.ui.components
+package com.example.a3x1journal.presentation.home
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column

@@ -2,7 +2,6 @@ package com.example.a3x1journal.presentation.viewmodel
 
 import android.app.Application
 import android.util.Log
-import androidx.compose.ui.text.intl.Locale
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -12,17 +11,13 @@ import com.example.a3x1journal.domain.usecase.PlayAudioUseCase
 import com.example.a3x1journal.domain.usecase.SaveAudioUseCase
 import com.example.a3x1journal.domain.usecase.StartRecordingUseCase
 import com.example.a3x1journal.domain.usecase.StopRecordingUsecase
-import com.example.a3x1journal.presentation.state.MoodConfig
-import com.example.a3x1journal.presentation.state.RecordingEvent
-import com.example.a3x1journal.presentation.state.RecordingUIState
+import com.example.a3x1journal.presentation.recording.state.RecordingEvent
+import com.example.a3x1journal.presentation.recording.state.RecordingUIState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.cancel
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.io.File
@@ -39,9 +34,11 @@ class RecordingViewModel @Inject constructor(
     private val application: Application, savedStateHandle: SavedStateHandle
 ): ViewModel(){
 
-    private val journalType: JournalType = JournalType.valueOf(
-        (savedStateHandle["type"] ?: JournalType.HAPPY.name).toString().uppercase()
-    )
+    private val journalType: JournalType = savedStateHandle
+        .get<String>("mood")
+        ?.uppercase()
+        ?.let{ JournalType.valueOf(it) }
+        ?: JournalType.HAPPY
 
     private val _uiState = MutableStateFlow(RecordingUIState())
     val uiState = _uiState.asStateFlow()
@@ -82,17 +79,18 @@ class RecordingViewModel @Inject constructor(
         val path = generateNewFilePath()
         filePath = path
         Log.d(TAG, "Path generated $filePath")
-        startRecording(path)
-        startTimer()
 
         _uiState.update {
             it.copy(
                 isRecording = true,
                 isFinished = false,
                 showSaveOptions = false,
-                elapsedSecond = 0
+                elapsedSecond = 0,
+                maxSecond = 60
             )
-            }
+        }
+        startRecording(path)
+        startTimer()
     }
 
     private fun generateNewFilePath() : String{
@@ -129,7 +127,7 @@ class RecordingViewModel @Inject constructor(
                 type = journalType,
                 entry = AudioEntry(filePath = path, durationSeconds = ui.elapsedSecond, recordedAt = System.currentTimeMillis())
             )
-             Log.d(TAG,  "save audio use case returned")
+             Log.d(TAG,  "save audio use case returned with ${journalType.name}")
 
         }
         _uiState.update {
@@ -155,10 +153,10 @@ class RecordingViewModel @Inject constructor(
     private fun startTimer(){
         timerJob?.cancel()
         timerJob = viewModelScope.launch {
-            for(i in 1.._uiState.value.maxSecond){
+            while(_uiState.value.isRecording){
                 delay(1000)
                 _uiState.update {
-                    it.copy(elapsedSecond = i)
+                    it.copy(elapsedSecond = it.elapsedSecond + 1)
                 }
             }
         }

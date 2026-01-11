@@ -1,4 +1,4 @@
-package com.example.a3x1journal.presentation.ui
+package com.example.a3x1journal.presentation.recording.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -26,12 +26,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
-import com.example.a3x1journal.presentation.state.MoodConfig
-import com.example.a3x1journal.presentation.state.RecordingEvent
-import com.example.a3x1journal.presentation.state.RecordingUIState
-import com.example.a3x1journal.presentation.ui.components.RecordButton
-import com.example.a3x1journal.presentation.ui.components.TimeBox
-import com.example.a3x1journal.presentation.ui.components.WaveformPlaceholder
+import com.example.a3x1journal.presentation.recording.state.MoodConfig
+import com.example.a3x1journal.presentation.recording.state.RecordingEvent
+import com.example.a3x1journal.presentation.recording.state.RecordingUIState
+import com.example.a3x1journal.presentation.recording.screens.components.RecordButton
+import com.example.a3x1journal.presentation.recording.screens.components.TimeBox
+import com.example.a3x1journal.presentation.recording.screens.components.WaveformPlaceholder
 
 @Composable
 fun RecordingContent(

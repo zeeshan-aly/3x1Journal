@@ -1,4 +1,4 @@
-package com.example.a3x1journal.presentation.ui.components
+package com.example.a3x1journal.presentation.recording.screens.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement

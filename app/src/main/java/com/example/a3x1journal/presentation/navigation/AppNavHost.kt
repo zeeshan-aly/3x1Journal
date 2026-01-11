@@ -1,6 +1,5 @@
 package com.example.a3x1journal.presentation.navigation
 
-import androidx.compose.foundation.layout.Row
 import androidx.compose.runtime.Composable
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -8,10 +7,10 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.a3x1journal.presentation.routes.Routes
-import com.example.a3x1journal.presentation.state.MoodConfig
-import com.example.a3x1journal.presentation.ui.RecordingScreen
-import com.example.a3x1journal.presentation.ui.components.HomeScreen
-import com.example.a3x1journal.presentation.ui.components.SummaryScreen
+import com.example.a3x1journal.presentation.recording.state.MoodConfig
+import com.example.a3x1journal.presentation.recording.screens.RecordingScreen
+import com.example.a3x1journal.presentation.home.HomeScreen
+import com.example.a3x1journal.presentation.summary.SummaryScreen
 import java.util.Locale
 
 @Composable
@@ -68,11 +67,8 @@ fun AppNavHost() {
 
         composable(Routes.SUMMARY){
             SummaryScreen(
-                onFinishDay = {
-                    navController.navigate(Routes.HOME){
-                        popUpTo(Routes.HOME) {inclusive = true}
-                    }
-                }
+                onBack = {},
+                onSaveDay = { navController.navigate(Routes.HOME) }
             )
         }
     }
